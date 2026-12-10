@@ -16,7 +16,7 @@
   <div class="eyebrow">Made to order</div>
   <h3 class="section-title">Request a 3D Print Quote</h3>
   <p>Tell us what you’d like to print. We’ll email you about the details and pricing. This isn’t an order, and no payment is due.</p>
-  <form class="form" id="printQuoteForm" method="post" action="/quote-unavailable">
+  <form class="form" id="printQuoteForm" method="post" action="https://formspree.io/f/xyejkrqj">
     <input type="hidden" name="subject" value="New 3D print quote request | Ozzie’s Kustom Kicks">
     <input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off">
     <label>Your name <input name="name" autocomplete="name" maxlength="100" required></label>
@@ -24,8 +24,8 @@
     <label>Quantity (optional) <input name="quantity" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
     <label>Size (optional) <input name="size" maxlength="120" placeholder="Approximate dimensions, if known"></label>
     <label>Project details <textarea name="message" maxlength="2500" required placeholder="What should we print? Include colors, intended use, and your deadline if you have one."></textarea></label>
-    <p class="quote-note" id="printQuoteNote" role="status" aria-live="polite">This form is ready for preview. Email delivery is not connected yet.</p>
-    <button type="submit" class="button" disabled aria-describedby="printQuoteNote">Send Quote Request</button>
+    <p class="quote-note" id="printQuoteNote" role="status" aria-live="polite">Your details are sent through <a href="https://formspree.io/legal/privacy-policy/" style="text-decoration:underline">Formspree</a> so we can reply about your quote. Please don’t include payment details.</p>
+    <button type="submit" class="button" aria-describedby="printQuoteNote">Send Quote Request</button>
   </form>
 </div></div></section>
 <section class="section" id="custom-work"><div class="wrap"><div class="eyebrow center">What we create</div><h2 class="section-title center">Custom work</h2><div class="service-grid"><article class="service"><div class="symbol">👟</div><h3>Custom Kicks</h3><p>Hand-customized footwear with your colors, theme, and personal style.</p></article><article class="service"><div class="symbol">🖨️</div><h3>3D Printing</h3><p>Custom 3D printed figures, gifts, accessories, and more.</p></article><article class="service"><div class="symbol">✳️</div><h3>UV Laser Printing</h3><p>Personalized laser details and UV printing for creative projects.</p></article><article class="service"><div class="symbol">🎨</div><h3>UV Stickers</h3><p>Vibrant custom graphics, decals, and stickers for your brand or gear.</p></article></div></div></section>
