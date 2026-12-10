@@ -17,20 +17,52 @@
   <h3 class="section-title">Request a 3D Print Quote</h3>
   <p>Tell us what you’d like to print. We’ll email you about the details and pricing. This isn’t an order, and no payment is due.</p>
   <form class="form" id="printQuoteForm" method="post" action="/quote-unavailable">
-    <input type="hidden" name="_subject" value="New 3D print quote request | Ozzie's Kustom Kicks">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_next" value="https://ozzies-kustom-kicks.vercel.app/quote-received.html">
-    <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
+    <input type="hidden" name="subject" value="New 3D print quote request | Ozzie’s Kustom Kicks">
+    <input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off">
     <label>Your name <input name="name" autocomplete="name" maxlength="100" required></label>
     <label>Email address <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
     <label>Quantity (optional) <input name="quantity" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
     <label>Size (optional) <input name="size" maxlength="120" placeholder="Approximate dimensions, if known"></label>
     <label>Project details <textarea name="message" maxlength="2500" required placeholder="What should we print? Include colors, intended use, and your deadline if you have one."></textarea></label>
-    <p class="quote-note" id="printQuoteNote">This form is ready for preview. Email delivery is not connected yet.</p>
+    <p class="quote-note" id="printQuoteNote" role="status" aria-live="polite">This form is ready for preview. Email delivery is not connected yet.</p>
     <button type="submit" class="button" disabled aria-describedby="printQuoteNote">Send Quote Request</button>
   </form>
 </div></div></section>
 <section class="section" id="custom-work"><div class="wrap"><div class="eyebrow center">What we create</div><h2 class="section-title center">Custom work</h2><div class="service-grid"><article class="service"><div class="symbol">👟</div><h3>Custom Kicks</h3><p>Hand-customized footwear with your colors, theme, and personal style.</p></article><article class="service"><div class="symbol">🖨️</div><h3>3D Printing</h3><p>Custom 3D printed figures, gifts, accessories, and more.</p></article><article class="service"><div class="symbol">✳️</div><h3>UV Laser Printing</h3><p>Personalized laser details and UV printing for creative projects.</p></article><article class="service"><div class="symbol">🎨</div><h3>UV Stickers</h3><p>Vibrant custom graphics, decals, and stickers for your brand or gear.</p></article></div></div></section>
 <section class="section alt" id="contact"><div class="wrap contact-grid"><div><div class="eyebrow">Let's create something</div><h2 class="section-title">Request custom work</h2><p>Tell us what you have in mind, including size, colors, quantity, and other details. We're preparing the quote system and will enable submissions once the inbox is connected.</p></div><form class="form" id="quoteForm"><label>Your name<input name="name" required placeholder="Name"></label><label>Email address<input name="email" type="email" required placeholder="you@example.com"></label><label>Project type<select name="project" required><option value="">Choose a service</option><option>Custom Kicks</option><option>3D Printing</option><option>UV Laser Printing</option><option>UV Stickers</option><option>Other Custom Work</option></select></label><label>Tell us about your idea<textarea name="details" required placeholder="Size, quantity, colors, design details..."></textarea></label><button type="submit" class="button">Prepare Quote Request</button><small id="formNote">Quote requests are not being sent yet. This form is a preview until the contact inbox is connected.</small></form></div></section></main>
 <footer><div class="wrap footer-row"><strong>Ozzie's Kustom Kicks</strong><span>Custom footwear • 3D prints • UV printing • Stickers</span><span>© <span id="year"></span> Ozzie's Kustom Kicks</span></div></footer>
-<script>document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('menuButton').addEventListener('click',function(){var n=document.getElementById('navLinks');var opened=n.classList.toggle('open');this.setAttribute('aria-expanded',String(opened));});document.querySelectorAll('#navLinks a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('navLinks').classList.remove('open');document.getElementById('menuButton').setAttribute('aria-expanded','false');});});document.querySelectorAll('[data-project]').forEach(function(a){a.addEventListener('click',function(){document.querySelector('select[name="project"]').value=a.dataset.project;});});document.getElementById('quoteForm').addEventListener('submit',function(e){e.preventDefault();document.getElementById('formNote').textContent='This form is a preview only. Submissions will be available once we connect the inbox.';});</script></body></html>
+<script>document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('menuButton').addEventListener('click',function(){var n=document.getElementById('navLinks');var opened=n.classList.toggle('open');this.setAttribute('aria-expanded',String(opened));});document.querySelectorAll('#navLinks a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('navLinks').classList.remove('open');document.getElementById('menuButton').setAttribute('aria-expanded','false');});});document.querySelectorAll('[data-project]').forEach(function(a){a.addEventListener('click',function(){document.querySelector('select[name="project"]').value=a.dataset.project;});});document.getElementById('quoteForm').addEventListener('submit',function(e){e.preventDefault();document.getElementById('formNote').textContent='This form is a preview only. Submissions will be available once we connect the inbox.';});</script>
+<script>
+(function(){
+  var form=document.getElementById('printQuoteForm');
+  var button=form.querySelector('button[type="submit"]');
+  var note=document.getElementById('printQuoteNote');
+  var endpoint=form.getAttribute('action');
+  var valid=/^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(endpoint);
+  if (!valid) {
+    form.addEventListener('submit',function(event){event.preventDefault();});
+    return;
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    if (button.disabled) return;
+    var data=new FormData(form);
+    button.disabled=true;
+    note.textContent='Sending your request…';
+    try{
+      var response=await fetch(endpoint,{method:'POST',body:data,headers:{Accept:'application/json'},signal:AbortSignal.timeout(15000)});
+      var result=await response.json().catch(function(){return null;});
+      if(response.ok && result && result.ok===true){
+        window.location.assign('/quote-received.html');
+        return;
+      }
+      note.textContent=response.status===429
+        ? 'The form is receiving too many requests. Please wait and try again.'
+        : 'Your request wasn’t confirmed. Your details are still here. Please try again in a moment.';
+    }catch(error){
+      note.textContent='We couldn’t confirm that your request was received. Your details are still here.';
+    }
+    button.disabled=false;
+  });
+})();
+</script></body></html>
